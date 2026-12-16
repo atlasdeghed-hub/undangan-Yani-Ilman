@@ -332,6 +332,7 @@ button:active,.btn:active{transform:scale(.96)}
   <div class="ucapan-section">
     <h2>Ucapan & Doa</h2>
     <p style="text-align:center;font-size:14px">Terima kasih atas doa dan ucapan terbaik Anda.</p>
+    <p id="jumlahResponden" style="text-align:center;font-size:14px;font-weight:bold;color:#806039">0 responden</p>
     <div id="daftarUcapan" class="ucapan-list"><div class="ucapan-loading">Memuat ucapan...</div></div>
     <div id="paginationUcapan" class="pagination"></div>
   </div>
@@ -654,12 +655,13 @@ async function kirimRSVP(event) {
 
 /* =========================
    DAFTAR UCAPAN REAL-TIME
-   5 komentar per halaman,
-   maksimal 100 data terbaru
+   3 responden per halaman,
+   semua data RSVP dari Firebase
 ========================= */
 const daftarUcapan = document.getElementById("daftarUcapan");
 const paginationUcapan = document.getElementById("paginationUcapan");
-const KOMENTAR_PER_HALAMAN = 5;
+const jumlahResponden = document.getElementById("jumlahResponden");
+const KOMENTAR_PER_HALAMAN = 3;
 let semuaUcapan = [];
 let halamanUcapan = 1;
 
@@ -724,8 +726,11 @@ function renderUcapan() {
   daftarUcapan.innerHTML = "";
   paginationUcapan.innerHTML = "";
 
+  jumlahResponden.textContent = semuaUcapan.length + (semuaUcapan.length === 1 ? " responden" : " responden");
+
   if (semuaUcapan.length === 0) {
     daftarUcapan.innerHTML = '<div class="ucapan-kosong">Belum ada ucapan. Jadilah yang pertama memberikan doa!</div>';
+    paginationUcapan.innerHTML = '<span>0 / 0</span>';
     return;
   }
 
@@ -739,41 +744,42 @@ function renderUcapan() {
   dataHalaman.forEach(item => fragment.appendChild(buatKartuUcapan(item)));
   daftarUcapan.appendChild(fragment);
 
-  if (totalHalaman > 1) {
-    const tombolSebelumnya = document.createElement("button");
-    tombolSebelumnya.type = "button";
-    tombolSebelumnya.textContent = "Previous";
-    tombolSebelumnya.disabled = halamanUcapan === 1;
-    tombolSebelumnya.addEventListener("click", () => {
-      halamanUcapan--;
-      renderUcapan();
-    });
+  const tombolSebelumnya = document.createElement("button");
+  tombolSebelumnya.type = "button";
+  tombolSebelumnya.textContent = "Previous";
+  tombolSebelumnya.disabled = halamanUcapan === 1;
+  tombolSebelumnya.addEventListener("click", () => {
+    halamanUcapan--;
+    renderUcapan();
+  });
 
-    const info = document.createElement("span");
-    info.textContent = halamanUcapan + " / " + totalHalaman;
+  const info = document.createElement("span");
+  info.textContent = halamanUcapan + " / " + totalHalaman;
 
-    const tombolBerikutnya = document.createElement("button");
-    tombolBerikutnya.type = "button";
-    tombolBerikutnya.textContent = "Next";
-    tombolBerikutnya.disabled = halamanUcapan === totalHalaman;
-    tombolBerikutnya.addEventListener("click", () => {
-      halamanUcapan++;
-      renderUcapan();
-    });
+  const tombolBerikutnya = document.createElement("button");
+  tombolBerikutnya.type = "button";
+  tombolBerikutnya.textContent = "Next";
+  tombolBerikutnya.disabled = halamanUcapan === totalHalaman;
+  tombolBerikutnya.addEventListener("click", () => {
+    halamanUcapan++;
+    renderUcapan();
+  });
 
-    paginationUcapan.append(tombolSebelumnya, info, tombolBerikutnya);
-  }
+  paginationUcapan.append(tombolSebelumnya, info, tombolBerikutnya);
 }
 
 if (firebaseSiap && db) {
   db.collection("ucapan")
-    .orderBy("waktu", "desc")
-    .limit(100)
     .onSnapshot(snapshot => {
       semuaUcapan = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }));
+      semuaUcapan.sort((a, b) => {
+        const waktuA = a.waktu && typeof a.waktu.toMillis === "function" ? a.waktu.toMillis() : 0;
+        const waktuB = b.waktu && typeof b.waktu.toMillis === "function" ? b.waktu.toMillis() : 0;
+        return waktuB - waktuA;
+      });
       renderUcapan();
     }, error => {
       console.error("Gagal membaca koleksi ucapan:", error);
