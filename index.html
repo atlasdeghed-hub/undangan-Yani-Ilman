@@ -171,7 +171,12 @@ button:active,.btn:active{transform:scale(.96)}
 .slide.active .countdown div:nth-child(3){animation-delay:.36s}
 .slide.active .countdown div:nth-child(4){animation-delay:.54s}
 .slide.active .tap-hint{animation:softBlink 4s infinite}
-  
+
+/* BUNGA DAN BINTANG JATUH SEPERTI PADA HTML LAMA */
+.star{position:fixed;top:-18px;left:var(--left);color:#f5d989;font-size:var(--size);pointer-events:none;z-index:10001;opacity:0;text-shadow:0 0 8px #f8dc91,0 0 18px #fff;animation:starFall var(--dur) linear forwards}
+@keyframes starFall{0%{transform:translateY(-10px) translateX(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(110vh) translateX(65px) rotate(260deg);opacity:0}}
+.flower{position:fixed;top:-35px;left:var(--left);font-size:var(--size);pointer-events:none;z-index:10001;opacity:0;filter:drop-shadow(0 2px 3px #795a2833);animation:flowerFall var(--dur) linear forwards}
+@keyframes flowerFall{0%{transform:translateY(-30px) translateX(0) rotate(0);opacity:0}15%{opacity:.95}100%{transform:translateY(110vh) translateX(90px) rotate(420deg);opacity:0}}
 
 /* BUNGA JATUH DI SELURUH UNDANGAN */
 #dekorasiLangit{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;contain:strict}
@@ -198,7 +203,7 @@ button:active,.btn:active{transform:scale(.96)}
 <!-- 1. SAMPUL PEMBUKA -->
 <section class="slide cover active">
   <div class="small">THE WEDDING CELEBRATION</div>
-  <div class="ornament">❦</div>
+  
   <svg class="couple-art" viewBox="0 0 340 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi pasangan pengantin">
     <defs>
       <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b9"/><stop offset=".5" stop-color="#d6b46e"/><stop offset="1" stop-color="#9d7138"/></linearGradient>
@@ -225,20 +230,20 @@ button:active,.btn:active{transform:scale(.96)}
   <p>Minggu, 27 Desember 2026</p>
   <p>&</p>
   <p>Sabtu, 2 Januari 2027</p>
-  <div class="ornament">✧</div>
+  
   <div class="guest">
     <div class="guest-label">DENGAN HORMAT</div>
     <div class="guest-title">Kepada Yth.</div>
     <div class="guest-name" id="namaTamu">Nama Tamu Undangan</div>
     <div class="guest-place">Di Tempat</div>
   </div>
-  <button type="button" onclick="bukaUndangan()">✧ BUKA UNDANGAN ✧</button>
+  <button type="button" onclick="bukaUndangan()">BUKA UNDANGAN</button>
   <div class="small">MOHON DOA RESTU & KEHADIRANNYA</div>
 </section>
 
 <!-- 2. SALAM PEMBUKA -->
 <section class="slide content-slide">
-  <div class="small">ASSALAMUALAIKUM WARAHMATULLAHI WABARAKATUH</div><div class="ornament">❦</div>
+  <div class="small">ASSALAMUALAIKUM WARAHMATULLAHI WABARAKATUH</div>
   <h2>Dengan Memohon Rahmat dan Ridho Allah SWT</h2>
   <p>Dengan penuh rasa syukur, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.</p>
   <h1 class="names">Yani <span>&</span> Ilman</h1>
@@ -247,7 +252,7 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 3. AYAT SUCI -->
 <section class="slide content-slide">
-  <div class="small">AYAT SUCI AL-QURAN</div><div class="ornament">❦</div>
+  <div class="small">AYAT SUCI AL-QURAN</div>
   <h2>QS. Ar-Rum: 21</h2>
   <p>"Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang."</p>
   <div class="small">MAHA BENAR ALLAH DENGAN SEGALA FIRMAN-NYA</div>
@@ -255,7 +260,7 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 4. RANGKAIAN ACARA -->
 <section class="slide content-slide event-slide">
-  <div class="small">RANGKAIAN ACARA</div><div class="ornament">❦</div><h1>Waktu & Acara</h1><div class="line"></div>
+  <div class="small">RANGKAIAN ACARA</div><h1>Waktu & Acara</h1><div class="line"></div>
   <div class="event-card">
     <div class="small">ACARA PERTAMA</div><h3>Syukuran Pernikahan Di Kediaman Calon Mempelai Pria</h3>
     <p><strong>Minggu, 27 Desember 2026</strong></p><p>Pukul 08.00 WIB - Selesai</p><div class="small">LOKASI</div>
@@ -272,7 +277,7 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 5. HITUNG MUNDUR -->
 <section class="slide content-slide">
-  <div class="small">SAVE THE DATE</div><div class="ornament">❦</div><h1>Menuju Hari Bahagia</h1><div class="line"></div>
+  <div class="small">SAVE THE DATE</div><h1>Menuju Hari Bahagia</h1><div class="line"></div>
   <h2>Sabtu, 2 Januari 2027</h2>
   <div class="countdown">
     <div><strong id="days">0</strong><span>Hari</span></div><div><strong id="hours">0</strong><span>Jam</span></div>
@@ -283,19 +288,19 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 6. HARAPAN DAN CINTA -->
 <section class="slide content-slide">
-  <div class="small">HARAPAN DAN CINTA</div><div class="ornament">❦</div><h1>Harapan dan Cinta</h1><div class="line"></div>
+  <div class="small">HARAPAN DAN CINTA</div><h1>Harapan dan Cinta</h1><div class="line"></div>
   <div class="card"><p>Hari ini dua hati menyatukan langkah, membangun keluarga dengan cinta, kesetiaan, dan keimanan.</p><p>Semoga setiap hari dipenuhi rasa syukur, setiap perbedaan menjadi kekuatan, dan setiap ujian mendekatkan kami kepada Allah SWT.</p><h2>Sakinah • Mawaddah • Rahmah</h2></div>
 </section>
 
 <!-- 7. DOA PERNIKAHAN -->
 <section class="slide content-slide">
-  <div class="small">DOA UNTUK KEDUA MEMPELAI</div><div class="ornament">❦</div><h1>Doa Pernikahan</h1><div class="line"></div>
+  <div class="small">DOA UNTUK KEDUA MEMPELAI</div><h1>Doa Pernikahan</h1><div class="line"></div>
   <div class="card"><p>Ya Allah, limpahkanlah keberkahan kepada pernikahan Ilman dan Yani.</p><p>Jadikanlah rumah tangga mereka keluarga yang sakinah, mawaddah, dan rahmah. Satukanlah hati mereka dalam cinta dan ketaatan kepada-Mu.</p><p>Berikan kesabaran dalam menghadapi ujian, kelapangan rezeki, kesehatan, serta keturunan yang saleh dan salehah.</p><h3>Aamiin Ya Rabbal 'Alamin.</h3></div>
 </section>
 
 <!-- 8. HADIAH PERNIKAHAN -->
 <section class="slide content-slide">
-  <div class="small">TANDA KASIH</div><div class="ornament">❦</div><h1>Hadiah Pernikahan</h1><div class="line"></div>
+  <div class="small">TANDA KASIH</div><h1>Hadiah Pernikahan</h1><div class="line"></div>
   <div class="card"><p>Bagi yang ingin memberikan tanda kasih, dapat mengirimkan melalui fitur di bawah ini:</p>
     <div class="account"><h2>BNI</h2><p class="account-number">2019743022</p><p>a.n. Ilman</p><button type="button" onclick="salinNomor('2019743022')">SALIN NOMOR REKENING</button></div>
     <p>Terima kasih atas perhatian, doa, dan tanda kasih yang diberikan.</p>
@@ -304,7 +309,7 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 9. RSVP DAN UCAPAN -->
 <section class="slide content-slide" id="slideRSVP">
-  <div class="small">KONFIRMASI KEHADIRAN</div><div class="ornament">❦</div><h1>Konfirmasi RSVP</h1><div class="line"></div>
+  <div class="small">KONFIRMASI KEHADIRAN</div><h1>Konfirmasi RSVP</h1><div class="line"></div>
   <div class="card">
     <p>Kami berharap kehadiran Anda untuk berbagi kebahagiaan bersama Yani & Ilman.</p>
     <form id="formRSVP">
@@ -325,7 +330,7 @@ button:active,.btn:active{transform:scale(.96)}
 
   <!-- Daftar ucapan tampil tepat di bawah formulir -->
   <div class="ucapan-section">
-    <div class="ornament">❦</div><h2>Ucapan & Doa</h2>
+    <h2>Ucapan & Doa</h2>
     <p style="text-align:center;font-size:14px">Terima kasih atas doa dan ucapan terbaik Anda.</p>
     <div id="daftarUcapan" class="ucapan-list"><div class="ucapan-loading">Memuat ucapan...</div></div>
     <div id="paginationUcapan" class="pagination"></div>
@@ -334,9 +339,9 @@ button:active,.btn:active{transform:scale(.96)}
 
 <!-- 10. PENUTUP -->
 <section class="slide content-slide">
-  <div class="small">TERIMA KASIH</div><div class="ornament">❦</div><h1 class="names">Yani & Ilman</h1><div class="line"></div>
+  <div class="small">TERIMA KASIH</div><h1 class="names">Yani & Ilman</h1><div class="line"></div>
   <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
-  <p>Terima kasih atas doa dan restu yang diberikan kepada kami.</p><div class="ornament">✧</div>
+  <p>Terima kasih atas doa dan restu yang diberikan kepada kami.</p>
   <div class="small">WASSALAMUALAIKUM WARAHMATULLAHI WABARAKATUH</div><div class="line"></div><div class="small">27 DESEMBER 2026</div>
 </section>
 
@@ -353,12 +358,11 @@ button:active,.btn:active{transform:scale(.96)}
 <script>
 "use strict";
 
-
 /* Partikel bergerak terus-menerus: bunga jatuh; bintang jatuh tetap tersedia */
 function buatBintangJatuh(){
   const el = document.createElement("span");
   el.className = "star";
-  el.textContent = Math.random() > .5 ? "✦";
+  el.textContent = "✦";
   el.style.setProperty("--left", (Math.random() * 100) + "vw");
   el.style.setProperty("--size", (10 + Math.random() * 13) + "px");
   el.style.setProperty("--dur", (4 + Math.random() * 5) + "s");
@@ -377,7 +381,7 @@ function buatBungaJatuh(){
 }
 buatBintangJatuh();
 buatBungaJatuh();
-window.setInterval(buatBintangJatuh, 1100);
+window.setInterval(buatBintangJatuh, 7000);
 window.setInterval(buatBungaJatuh, 1500);
 
 /* =========================
