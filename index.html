@@ -68,6 +68,8 @@ p{max-width:520px;font-size:18px;line-height:1.65;margin:10px auto}
 .png-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .navigation{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;z-index:99;padding:5px;pointer-events:none}
 .navigation button,.navigation span{pointer-events:auto}
+.tombol-musik{position:fixed;right:16px;bottom:18px;z-index:10002;margin:0;padding:10px 15px;border-radius:24px;font-size:12px;letter-spacing:.5px;box-shadow:0 4px 14px #0004}
+.tombol-musik:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .navigation button{padding:10px 17px;margin:0;background:linear-gradient(135deg,#145b43,#06382b);color:#f3dfad}
 .page-number{color:#f2dfb0;font-size:14px;background:#073d30ef;border:1px solid #c7a765;padding:7px 12px;border-radius:20px}
 body:has(.cover.active) .navigation{display:none}
@@ -178,13 +180,11 @@ button:active,.btn:active{transform:scale(.96)}
 .flower{position:fixed;top:-35px;left:var(--left);font-size:var(--size);pointer-events:none;z-index:10001;opacity:0;filter:drop-shadow(0 2px 3px #795a2833);animation:flowerFall var(--dur) linear forwards}
 @keyframes flowerFall{0%{transform:translateY(-30px) translateX(0) rotate(0);opacity:0}15%{opacity:.95}100%{transform:translateY(110vh) translateX(90px) rotate(420deg);opacity:0}}
 
-/* BUNGA JATUH & BINTANG BERKELIP DI SELURUH UNDANGAN */
+/* BUNGA JATUH DI SELURUH UNDANGAN */
 #dekorasiLangit{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;contain:strict}
-.deko-bintang{position:absolute;color:#f7df9c;text-shadow:0 0 6px #e6c16d,0 0 13px #fff2bd;opacity:0;animation:kelip var(--dur) ease-in-out var(--delay) infinite}
 .deko-bunga{position:absolute;top:-12vh;left:var(--left);font-size:var(--size);color:#e8b7c5;filter:drop-shadow(0 2px 5px #8e526044);opacity:0;animation:gugur var(--dur) linear var(--delay) infinite}
-@keyframes kelip{0%,100%{opacity:.12;transform:scale(.65) rotate(0)}50%{opacity:.95;transform:scale(1.25) rotate(25deg)}}
 @keyframes gugur{0%{transform:translate3d(0,-12vh,0) rotate(0deg);opacity:0}8%{opacity:.82}50%{transform:translate3d(var(--drift),55vh,0) rotate(210deg);opacity:.8}92%{opacity:.65}100%{transform:translate3d(calc(var(--drift) * -0.5),112vh,0) rotate(420deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.deko-bintang,.deko-bunga{animation:none;opacity:.55}}
+@media(prefers-reduced-motion:reduce){.deko-bunga{animation:none;opacity:.55}}
 
 @media(max-width:480px){.slide{padding-left:18px;padding-right:18px}p{font-size:16px}h1{font-size:29px}.event-slide{padding:42px 17px 115px}.event-card{padding:11px 12px}.event-card p{font-size:13px}.ucapan-section{padding:15px 10px}.ucapan-item{padding:15px}.ucapan-pesan{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -193,9 +193,10 @@ button:active,.btn:active{transform:scale(.96)}
 <body>
 <div id="dekorasiLangit" aria-hidden="true"></div>
 
-<audio id="musik" loop preload="auto">
+<audio id="musik" loop preload="auto" playsinline>
   <source src="./Top%20Of%20T.mp3" type="audio/mpeg">
 </audio>
+<button type="button" id="tombolMusik" class="tombol-musik" aria-label="Putar musik" title="Musik">♫ MUSIK OFF</button>
 
 <!-- SAMPUL GAMBAR: letakkan sampul-ilman-yani.jpg di folder yang sama dengan index.html -->
 <section class="png-cover active" id="coverPng" aria-label="Sampul undangan">
@@ -360,12 +361,11 @@ button:active,.btn:active{transform:scale(.96)}
 <script>
 "use strict";
 
-/* Hiasan animasi: kelopak bunga jatuh dan bintang berkelip */
+/* Hiasan animasi: kelopak bunga jatuh */
 (function pasangDekorasi(){
   const langit = document.getElementById("dekorasiLangit");
   if (!langit) return;
   const simbolBunga = ["✿", "❀", "✾", "❁"];
-  const simbolBintang = ["✦", "✧", "⋆", "✩"];
   for (let i = 0; i < 18; i++) {
     const bunga = document.createElement("span");
     bunga.className = "deko-bunga";
@@ -377,21 +377,9 @@ button:active,.btn:active{transform:scale(.96)}
     bunga.style.setProperty("--drift", ((Math.random() * 100) - 50) + "px");
     langit.appendChild(bunga);
   }
-  for (let i = 0; i <  thirtyOrTwenty(); i++) {
-    const bintang = document.createElement("span");
-    bintang.className = "deko-bintang";
-    bintang.textContent = simbolBintang[i % simbolBintang.length];
-    bintang.style.left = (Math.random() * 96 + 2) + "%";
-    bintang.style.top = (Math.random() * 94 + 3) + "%";
-    bintang.style.fontSize = (9 + Math.random() * 12) + "px";
-    bintang.style.setProperty("--dur", (2 + Math.random() * 3) + "s");
-    bintang.style.setProperty("--delay", (-Math.random() * 5) + "s");
-    langit.appendChild(bintang);
-  }
-  function thirtyOrTwenty(){ return 26; }
 })();
 
-/* Partikel bergerak terus-menerus: bintang berkilau dan bunga jatuh */
+/* Partikel bergerak terus-menerus: bunga jatuh; bintang jatuh tetap tersedia */
 function buatBintangJatuh(){
   const el = document.createElement("span");
   el.className = "star";
@@ -439,6 +427,7 @@ function aturArahMasuk(slide) {
 }
 
 coverPng.addEventListener("click", function () {
+  mulaiMusik(); // Mulai saat pengguna menyentuh sampul.
   coverPng.classList.remove("active");
   sedangDiSampulPng = false;
   slides.forEach(slide => slide.classList.remove("active"));
@@ -488,11 +477,38 @@ function prevSlide() {
   showSlide(currentSlide - 1);
 }
 
-function mulaiMusik() {
-  const musik = document.getElementById("musik");
-  musik.volume = 0.28;
-  musik.play().catch(error => console.log("Musik menunggu interaksi:", error));
+const musik = document.getElementById("musik");
+const tombolMusik = document.getElementById("tombolMusik");
+
+function perbaruiTombolMusik() {
+  const aktif = !musik.paused;
+  tombolMusik.textContent = aktif ? "♫ MUSIK ON" : "♫ MUSIK OFF";
+  tombolMusik.setAttribute("aria-label", aktif ? "Matikan musik" : "Putar musik");
+  tombolMusik.title = aktif ? "Matikan musik" : "Putar musik";
 }
+
+async function mulaiMusik() {
+  musik.volume = 0.28;
+  try {
+    await musik.play();
+  } catch (error) {
+    console.warn("Musik belum dapat diputar. Tekan tombol MUSIK.", error);
+  }
+  perbaruiTombolMusik();
+}
+
+tombolMusik.addEventListener("click", async function (event) {
+  event.stopPropagation();
+  if (musik.paused) {
+    await mulaiMusik();
+  } else {
+    musik.pause();
+    perbaruiTombolMusik();
+  }
+});
+musik.addEventListener("play", perbaruiTombolMusik);
+musik.addEventListener("pause", perbaruiTombolMusik);
+perbaruiTombolMusik();
 
 function bukaUndangan() {
   if (sedangDiSampulPng) return;
@@ -515,7 +531,9 @@ slides.forEach((slide, index) => {
     titikSentuhY = event.touches[0].clientY;
   }, {passive:true});
   slide.addEventListener("touchend", event => {
-    if (sedangDiSampulPng || index !== currentSlide || !titikSentuhX && !titikSentuhY) return;
+    // Sampul kedua (halaman pertama) tidak boleh berpindah karena ketukan/geseran sembarang.
+    // Perpindahan dari sampul ini hanya melalui tombol "BUKA UNDANGAN".
+    if (sedangDiSampulPng || index === 0 || index !== currentSlide || !titikSentuhX && !titikSentuhY) return;
     if (event.target.closest("button,a,input,textarea,select,form")) return;
     const dx = event.changedTouches[0].clientX - titikSentuhX;
     const dy = event.changedTouches[0].clientY - titikSentuhY;
