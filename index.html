@@ -68,8 +68,6 @@ p{max-width:520px;font-size:18px;line-height:1.65;margin:10px auto}
 .png-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .navigation{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;z-index:99;padding:5px;pointer-events:none}
 .navigation button,.navigation span{pointer-events:auto}
-.tombol-musik{position:fixed;right:16px;bottom:18px;z-index:10002;margin:0;padding:10px 15px;border-radius:24px;font-size:12px;letter-spacing:.5px;box-shadow:0 4px 14px #0004}
-.tombol-musik:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .navigation button{padding:10px 17px;margin:0;background:linear-gradient(135deg,#145b43,#06382b);color:#f3dfad}
 .page-number{color:#f2dfb0;font-size:14px;background:#073d30ef;border:1px solid #c7a765;padding:7px 12px;border-radius:20px}
 body:has(.cover.active) .navigation{display:none}
@@ -196,7 +194,6 @@ button:active,.btn:active{transform:scale(.96)}
 <audio id="musik" loop preload="auto" playsinline>
   <source src="./Top%20Of%20T.mp3" type="audio/mpeg">
 </audio>
-<button type="button" id="tombolMusik" class="tombol-musik" aria-label="Putar musik" title="Musik">♫ MUSIK OFF</button>
 
 <!-- SAMPUL GAMBAR: letakkan sampul-ilman-yani.jpg di folder yang sama dengan index.html -->
 <section class="png-cover active" id="coverPng" aria-label="Sampul undangan">
@@ -427,7 +424,6 @@ function aturArahMasuk(slide) {
 }
 
 coverPng.addEventListener("click", function () {
-  mulaiMusik(); // Mulai saat pengguna menyentuh sampul.
   coverPng.classList.remove("active");
   sedangDiSampulPng = false;
   slides.forEach(slide => slide.classList.remove("active"));
@@ -478,37 +474,15 @@ function prevSlide() {
 }
 
 const musik = document.getElementById("musik");
-const tombolMusik = document.getElementById("tombolMusik");
-
-function perbaruiTombolMusik() {
-  const aktif = !musik.paused;
-  tombolMusik.textContent = aktif ? "♫ MUSIK ON" : "♫ MUSIK OFF";
-  tombolMusik.setAttribute("aria-label", aktif ? "Matikan musik" : "Putar musik");
-  tombolMusik.title = aktif ? "Matikan musik" : "Putar musik";
-}
 
 async function mulaiMusik() {
   musik.volume = 0.28;
   try {
     await musik.play();
   } catch (error) {
-    console.warn("Musik belum dapat diputar. Tekan tombol MUSIK.", error);
+    console.warn("Musik belum dapat diputar oleh browser.", error);
   }
-  perbaruiTombolMusik();
 }
-
-tombolMusik.addEventListener("click", async function (event) {
-  event.stopPropagation();
-  if (musik.paused) {
-    await mulaiMusik();
-  } else {
-    musik.pause();
-    perbaruiTombolMusik();
-  }
-});
-musik.addEventListener("play", perbaruiTombolMusik);
-musik.addEventListener("pause", perbaruiTombolMusik);
-perbaruiTombolMusik();
 
 function bukaUndangan() {
   if (sedangDiSampulPng) return;
