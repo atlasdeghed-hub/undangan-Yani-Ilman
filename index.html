@@ -23,8 +23,26 @@ button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
 button:disabled{opacity:.6;cursor:wait;transform:none}
 .slide{display:none;min-height:100vh;width:100%;padding:55px 24px 110px;text-align:center;flex-direction:column;justify-content:center;align-items:center;position:absolute;inset:0;overflow-y:auto;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#fffdf4 0%,transparent 48%),radial-gradient(circle at 0% 100%,#e4d2a8 0%,transparent 35%),linear-gradient(145deg,#fff9ec,#eee0c1 55%,#f9f0dc)}
 .slide:before{content:"";position:fixed;inset:12px;border:1px solid #c6a45e;outline:1px solid #c6a45e;outline-offset:5px;border-radius:22px;pointer-events:none;z-index:-1}
-.slide.active{display:flex;animation:reveal .65s ease both}
-@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.slide.active{display:flex;animation:slideEnter 1.15s cubic-bezier(.22,.72,.22,1) both;will-change:transform,opacity}
+@keyframes slideEnter{from{opacity:0;transform:translate3d(var(--enter-x,0),var(--enter-y,24px),0) scale(.985);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes softZoom{0%{opacity:0;transform:scale(.88)}70%{transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes glowGold{0%,100%{text-shadow:0 0 5px #e9cf8a44,0 4px 15px #0005}50%{text-shadow:0 0 20px #f5df9dcc,0 4px 18px #0007}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pulseSoft{0%,100%{box-shadow:0 8px 22px #634b2520}50%{box-shadow:0 14px 34px #a9824240}}
+@keyframes driftIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.slide.active>*{animation:reveal .9s ease both}
+.slide.active>*:nth-child(1){animation-delay:.04s}
+.slide.active>*:nth-child(2){animation-delay:.12s}
+.slide.active>*:nth-child(3){animation-delay:.20s}
+.slide.active>*:nth-child(4){animation-delay:.28s}
+.slide.active>*:nth-child(5){animation-delay:.36s}
+.slide.active>*:nth-child(6){animation-delay:.44s}
+.slide.active>*:nth-child(7){animation-delay:.52s}
+.slide.active>*:nth-child(8){animation-delay:.60s}
+.slide.active>*:nth-child(9){animation-delay:.68s}
 .small{font-size:12px;letter-spacing:3px;color:#92713e;font-weight:bold}
 h1{color:#966e32;font-size:34px;font-weight:600}
 h2{color:#806034;font-size:27px;font-weight:600}
@@ -105,11 +123,51 @@ textarea{resize:vertical;min-height:100px}
 .pagination button{padding:8px 12px;margin:0;font-size:12px;letter-spacing:0}
 .pagination button:disabled{opacity:.4}
 .pagination span{font-size:13px;color:#806039;padding:0 5px}
+/* ANIMASI DEKORATIF UNDANGAN */
+.cover .ornament{display:inline-block;animation:sway 4s ease-in-out infinite}
+.cover .names{animation:glowGold 3.5s ease-in-out infinite}
+.couple-art{animation:floatY 5s ease-in-out infinite}
+.names span{display:inline-block;animation:floatY 3.2s ease-in-out infinite}
+.ornament{display:inline-block;animation:sway 5s ease-in-out infinite}
+.line{background-size:200% 100%;animation:shimmer 5s linear infinite}
+.card,.event-card,.ucapan-section{animation:pulseSoft 6s ease-in-out infinite}
+.event-card:nth-of-type(1){animation-delay:.2s}
+.event-card:nth-of-type(2){animation-delay:.8s}
+.countdown div{animation:floatY 3.6s ease-in-out infinite}
+.countdown div:nth-child(2){animation-delay:.25s}
+.countdown div:nth-child(3){animation-delay:.5s}
+.countdown div:nth-child(4){animation-delay:.75s}
+.countdown strong{animation:glowGold 2.8s ease-in-out infinite}
+.guest{animation:softZoom 1s .35s both}
+.guest-name{animation:glowGold 4s ease-in-out infinite}
+button,.btn{transition:transform .3s ease,filter .3s ease,box-shadow .3s ease}
+button:active,.btn:active{transform:scale(.96)}
+.navigation button{animation:reveal .7s ease both}
+.png-cover.active{animation:coverFadeIn .9s ease both}
+@keyframes coverFadeIn{from{opacity:0}to{opacity:1}}
+.ucapan-item{animation:driftIn .55s ease both}
+.ucapan-item:nth-child(2){animation-delay:.08s}
+.ucapan-item:nth-child(3){animation-delay:.16s}
+.ucapan-item:nth-child(4){animation-delay:.24s}
+.ucapan-item:nth-child(5){animation-delay:.32s}
+@media(prefers-reduced-motion:reduce){
+  .slide.active,.slide.active>*,.cover .ornament,.cover .names,.couple-art,.names span,.ornament,.line,.card,.event-card,.ucapan-section,.countdown div,.countdown strong,.guest,.guest-name,.navigation button,.png-cover.active,.ucapan-item{animation:none!important}
+}
+
+/* BUNGA JATUH & BINTANG BERKELIP DI SELURUH UNDANGAN */
+#dekorasiLangit{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;contain:strict}
+.deko-bintang{position:absolute;color:#f7df9c;text-shadow:0 0 6px #e6c16d,0 0 13px #fff2bd;opacity:0;animation:kelip var(--dur) ease-in-out var(--delay) infinite}
+.deko-bunga{position:absolute;top:-12vh;left:var(--left);font-size:var(--size);color:#e8b7c5;filter:drop-shadow(0 2px 5px #8e526044);opacity:0;animation:gugur var(--dur) linear var(--delay) infinite}
+@keyframes kelip{0%,100%{opacity:.12;transform:scale(.65) rotate(0)}50%{opacity:.95;transform:scale(1.25) rotate(25deg)}}
+@keyframes gugur{0%{transform:translate3d(0,-12vh,0) rotate(0deg);opacity:0}8%{opacity:.82}50%{transform:translate3d(var(--drift),55vh,0) rotate(210deg);opacity:.8}92%{opacity:.65}100%{transform:translate3d(calc(var(--drift) * -0.5),112vh,0) rotate(420deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.deko-bintang,.deko-bunga{animation:none;opacity:.55}}
+
 @media(max-width:480px){.slide{padding-left:18px;padding-right:18px}p{font-size:16px}h1{font-size:29px}.event-slide{padding:42px 17px 115px}.event-card{padding:11px 12px}.event-card p{font-size:13px}.ucapan-section{padding:15px 10px}.ucapan-item{padding:15px}.ucapan-pesan{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div id="dekorasiLangit" aria-hidden="true"></div>
 
 <audio id="musik" loop preload="auto">
   <source src="./Top%20Of%20T.mp3" type="audio/mpeg">
@@ -278,6 +336,37 @@ textarea{resize:vertical;min-height:100px}
 <script>
 "use strict";
 
+/* Hiasan animasi: kelopak bunga jatuh dan bintang berkelip */
+(function pasangDekorasi(){
+  const langit = document.getElementById("dekorasiLangit");
+  if (!langit) return;
+  const simbolBunga = ["✿", "❀", "✾", "❁"];
+  const simbolBintang = ["✦", "✧", "⋆", "✩"];
+  for (let i = 0; i < 18; i++) {
+    const bunga = document.createElement("span");
+    bunga.className = "deko-bunga";
+    bunga.textContent = simbolBunga[i % simbolBunga.length];
+    bunga.style.setProperty("--left", (Math.random() * 100) + "%");
+    bunga.style.setProperty("--size", (13 + Math.random() * 15) + "px");
+    bunga.style.setProperty("--dur", (12 + Math.random() * 13) + "s");
+    bunga.style.setProperty("--delay", (-Math.random() * 24) + "s");
+    bunga.style.setProperty("--drift", ((Math.random() * 100) - 50) + "px");
+    langit.appendChild(bunga);
+  }
+  for (let i = 0; i <  thirtyOrTwenty(); i++) {
+    const bintang = document.createElement("span");
+    bintang.className = "deko-bintang";
+    bintang.textContent = simbolBintang[i % simbolBintang.length];
+    bintang.style.left = (Math.random() * 96 + 2) + "%";
+    bintang.style.top = (Math.random() * 94 + 3) + "%";
+    bintang.style.fontSize = (9 + Math.random() * 12) + "px";
+    bintang.style.setProperty("--dur", (2 + Math.random() * 3) + "s");
+    bintang.style.setProperty("--delay", (-Math.random() * 5) + "s");
+    langit.appendChild(bintang);
+  }
+  function thirtyOrTwenty(){ return 26; }
+})();
+
 /* =========================
    NAVIGASI SLIDE & SAMPUL
 ========================= */
@@ -286,6 +375,18 @@ const slides = document.querySelectorAll(".slide");
 const coverPng = document.getElementById("coverPng");
 const pageNumber = document.getElementById("pageNumber");
 let sedangDiSampulPng = true;
+let perpindahanTerkunci = false;
+const arahMasuk = [
+  {x:"0", y:"34px"},   // dari bawah
+  {x:"0", y:"-34px"},  // dari atas
+  {x:"34px", y:"0"},   // dari kanan
+  {x:"-34px", y:"0"}   // dari kiri
+];
+function aturArahMasuk(slide) {
+  const arah = arahMasuk[Math.floor(Math.random() * arahMasuk.length)];
+  slide.style.setProperty("--enter-x", arah.x);
+  slide.style.setProperty("--enter-y", arah.y);
+}
 
 coverPng.addEventListener("click", function () {
   coverPng.classList.remove("active");
@@ -298,11 +399,15 @@ coverPng.addEventListener("click", function () {
 });
 
 function showSlide(n) {
+  if (perpindahanTerkunci) return;
+  perpindahanTerkunci = true;
+  window.setTimeout(() => { perpindahanTerkunci = false; }, 1150);
   slides.forEach(slide => slide.classList.remove("active"));
   currentSlide = (n + slides.length) % slides.length;
   const halamanAktif = slides[currentSlide];
   // Setiap kali halaman dibuka, mulai dari posisi paling atas.
   halamanAktif.scrollTop = 0;
+  aturArahMasuk(halamanAktif);
   void halamanAktif.offsetWidth;
   halamanAktif.classList.add("active");
   pageNumber.textContent = (currentSlide + 1) + " / " + slides.length;
@@ -351,6 +456,31 @@ slides.forEach((slide, index) => {
     if (event.target.closest("button,a,input,textarea,select,form")) return;
     nextSlide();
   });
+
+  let titikSentuhX = 0;
+  let titikSentuhY = 0;
+  slide.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1 || event.target.closest("button,a,input,textarea,select,form")) return;
+    titikSentuhX = event.touches[0].clientX;
+    titikSentuhY = event.touches[0].clientY;
+  }, {passive:true});
+  slide.addEventListener("touchend", event => {
+    if (sedangDiSampulPng || index !== currentSlide || !titikSentuhX && !titikSentuhY) return;
+    if (event.target.closest("button,a,input,textarea,select,form")) return;
+    const dx = event.changedTouches[0].clientX - titikSentuhX;
+    const dy = event.changedTouches[0].clientY - titikSentuhY;
+    titikSentuhX = 0; titikSentuhY = 0;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 65) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      dx < 0 ? nextSlide() : prevSlide();
+    } else if (dy < 0) {
+      // Geser ke atas: lanjut hanya saat sudah di bagian bawah isi slide.
+      if (slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 12) nextSlide();
+    } else {
+      // Geser ke bawah: kembali hanya saat isi slide berada di posisi paling atas.
+      if (slide.scrollTop <= 12) prevSlide();
+    }
+  }, {passive:true});
 });
 
 /* Nama tamu dari URL: ?to=Nama%20Tamu */
