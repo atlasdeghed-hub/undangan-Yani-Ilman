@@ -53,8 +53,26 @@ p{max-width:520px;font-size:18px;line-height:1.65;margin:10px auto}
 .navigation button{padding:10px 17px;margin:0;background:linear-gradient(135deg,#145b43,#06382b);color:#f3dfad}
 .page-number{color:#f2dfb0;font-size:14px;background:#073d30ef;border:1px solid #c7a765;padding:7px 12px;border-radius:20px}
 body:has(.cover.active) .navigation{display:none}
-.content-slide{justify-content:safe center;padding-bottom:calc(115px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+/* HALAMAN 3-10: SCROLL VERTIKAL PENUH DARI ATAS SAMPAI BAWAH */
+.content-slide{
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  max-height:100vh;
+  max-height:100dvh;
+  justify-content:flex-start;
+  padding-top:55px;
+  padding-bottom:calc(125px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+}
 .content-slide>*{flex-shrink:0}
+.content-slide::before{position:absolute}
+.content-slide:focus{outline:none}
 .event-slide{padding:45px 18px 115px}
 .event-card{width:100%;max-width:490px;padding:14px 15px;margin:7px auto;border:1px solid #c7a765;border-radius:15px;background:linear-gradient(145deg,#fffdf7ee,#f7ecd7ed);box-shadow:0 8px 20px #634b2520}
 .event-card h2{font-size:20px;margin:5px}
@@ -144,7 +162,7 @@ textarea{resize:vertical;min-height:100px}
 </section>
 
 <!-- 2. SALAM PEMBUKA -->
-<section class="slide">
+<section class="slide content-slide">
   <div class="small">ASSALAMUALAIKUM WARAHMATULLAHI WABARAKATUH</div><div class="ornament">❦</div>
   <h2>Dengan Memohon Rahmat dan Ridho Allah SWT</h2>
   <p>Dengan penuh rasa syukur, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.</p>
@@ -274,6 +292,7 @@ coverPng.addEventListener("click", function () {
   sedangDiSampulPng = false;
   slides.forEach(slide => slide.classList.remove("active"));
   currentSlide = 0;
+  slides[0].scrollTop = 0;
   slides[0].classList.add("active");
   pageNumber.textContent = "1 / " + slides.length;
 });
@@ -281,8 +300,11 @@ coverPng.addEventListener("click", function () {
 function showSlide(n) {
   slides.forEach(slide => slide.classList.remove("active"));
   currentSlide = (n + slides.length) % slides.length;
-  void slides[currentSlide].offsetWidth;
-  slides[currentSlide].classList.add("active");
+  const halamanAktif = slides[currentSlide];
+  // Setiap kali halaman dibuka, mulai dari posisi paling atas.
+  halamanAktif.scrollTop = 0;
+  void halamanAktif.offsetWidth;
+  halamanAktif.classList.add("active");
   pageNumber.textContent = (currentSlide + 1) + " / " + slides.length;
 }
 
