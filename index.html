@@ -1095,6 +1095,8 @@ BUKA GOOGLE MAPS
 <button onclick="nextSlide()">LANJUT</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 let currentSlide = 0;
 const slides = document.querySelectorAll(".slide");
@@ -1241,18 +1243,32 @@ function salinManual(teks) {
   area.remove();
 }
 
-/* RSVP ONLINE + BUKU TAMU PUBLIK
-   GANTI URL DI BAWAH DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA. */
-const RSVP_API_URL = "https://script.google.com/macros/s/AKfycbyneiwyoV_0ZAWrXgvLOIQTd--xOVSugfDxv6j7hbGsmqT-IAOWltdOU_eTDtzRycmx/exec";
+/* FIREBASE RSVP ONLINE + BUKU TAMU PUBLIK */
+const firebaseConfig = {
+  apiKey: "AIzaSyAeTRT1lDOuxbnA4NPjLKyj_PPRh9MWXZo",
+  authDomain: "undangan-yani-ilman-eb4d1.firebaseapp.com",
+  projectId: "undangan-yani-ilman-eb4d1",
+  storageBucket: "undangan-yani-ilman-eb4d1.firebasestorage.app",
+  messagingSenderId: "860221969326",
+  appId: "1:860221969326:web:d5fd935431c28fdc946e3f",
+  measurementId: "G-RZ58VFY7LW"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 const UCAPAN_PER_HALAMAN = 5;
 let semuaUcapan = [];
 let halamanUcapan = 1;
-let callbackUcapanAktif = null;
+let sedangMemuatUcapan = false;
 
 function formatWaktuUcapan(value) {
-  const d = new Date(value);
+  const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return "Baru saja";
-  return d.toLocaleString("id-ID", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  return d.toLocaleString("id-ID", {
+    day:"numeric", month:"long", year:"numeric",
+    hour:"2-digit", minute:"2-digit"
+  });
 }
 
 function buatElemen(tag, className, isi) {
@@ -1266,20 +1282,28 @@ function tampilkanUcapan() {
   const wadah = document.getElementById("daftarUcapan");
   if (!wadah) return;
   wadah.replaceChildren();
+
   const totalHalaman = Math.max(1, Math.ceil(semuaUcapan.length / UCAPAN_PER_HALAMAN));
   halamanUcapan = Math.min(Math.max(1, halamanUcapan), totalHalaman);
   const mulai = (halamanUcapan - 1) * UCAPAN_PER_HALAMAN;
   const dataHalaman = semuaUcapan.slice(mulai, mulai + UCAPAN_PER_HALAMAN);
 
   if (!dataHalaman.length) {
-    wadah.appendChild(buatElemen("div", "guestbook-empty", "Belum ada ucapan. Jadilah yang pertama mengirimkan doa untuk Yani & Ilman."));
+    wadah.appendChild(buatElemen(
+      "div", "guestbook-empty",
+      "Belum ada ucapan. Jadilah yang pertama mengirimkan doa untuk Yani & Ilman."
+    ));
   }
 
   dataHalaman.forEach(function(item) {
     const kartu = buatElemen("article", "guestbook-item");
     const kepala = buatElemen("div", "guestbook-head");
     kepala.appendChild(buatElemen("strong", "guestbook-name", item.nama || "Tamu"));
-    const status = buatElemen("span", "guestbook-badge" + (item.status === "Hadir" ? " hadir" : ""), item.status || "Konfirmasi belum tersedia");
+    const status = buatElemen(
+      "span",
+      "guestbook-badge" + (item.status === "Hadir" ? " hadir" : ""),
+      item.status || "Konfirmasi belum tersedia"
+    );
     kepala.appendChild(status);
     kartu.appendChild(kepala);
     kartu.appendChild(buatElemen("p", "guestbook-message", item.pesan || ""));
@@ -1287,7 +1311,8 @@ function tampilkanUcapan() {
     wadah.appendChild(kartu);
   });
 
-  document.getElementById("nomorHalamanUcapan").textContent = halamanUcapan + " / " + totalHalaman;
+  document.getElementById("nomorHalamanUcapan").textContent =
+    halamanUcapan + " / " + totalHalaman;
   document.getElementById("ucapanSebelumnya").disabled = halamanUcapan <= 1;
   document.getElementById("ucapanBerikutnya").disabled = halamanUcapan >= totalHalaman;
 }
@@ -1297,41 +1322,44 @@ function ubahHalamanUcapan(arah) {
   tampilkanUcapan();
 }
 
-/* Membaca daftar ucapan melalui JSONP agar dapat dibaca dari GitHub Pages. */
-function muatUcapan() {
-  if (!RSVP_API_URL || RSVP_API_URL.indexOf("https://script.google.com/macros/s/") !== 0) {
+/* Membaca ucapan terbaru dari Cloud Firestore. */
+async function muatUcapan() {
+  if (sedangMemuatUcapan) return;
+  sedangMemuatUcapan = true;
+
+  try {
+    const snapshot = await db.collection("ucapan")
+      .orderBy("waktu", "desc")
+      .get();
+
+    semuaUcapan = snapshot.docs.map(function(doc) {
+      const data = doc.data();
+      return {
+        nama: data.nama || "Tamu",
+        pesan: data.pesan || "",
+        status: data.status || "",
+        waktu: data.waktu && typeof data.waktu.toDate === "function"
+          ? data.waktu.toDate()
+          : new Date()
+      };
+    });
+    tampilkanUcapan();
+  } catch (error) {
+    console.error("Gagal memuat ucapan Firebase:", error);
     const wadah = document.getElementById("daftarUcapan");
-    if (wadah) wadah.innerHTML = '<div class="guestbook-empty">Hubungkan Google Apps Script terlebih dahulu agar ucapan tampil otomatis.</div>';
-    return;
-  }
-  if (callbackUcapanAktif) { try { delete window[callbackUcapanAktif]; } catch(e) {} }
-  const callback = "rsvpCallback_" + Date.now() + "_" + Math.floor(Math.random()*10000);
-  callbackUcapanAktif = callback;
-  window[callback] = function(response) {
-    try {
-      semuaUcapan = Array.isArray(response.data) ? response.data : [];
-      semuaUcapan.sort(function(a,b){ return new Date(b.waktu) - new Date(a.waktu); });
-      tampilkanUcapan();
-    } finally {
-      delete window[callback];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      callbackUcapanAktif = null;
+    if (wadah) {
+      wadah.innerHTML =
+        '<div class="guestbook-empty">Ucapan belum dapat dimuat. Periksa koneksi dan aturan akses Firestore.</div>';
     }
-  };
-  const script = document.createElement("script");
-  script.src = RSVP_API_URL + "?action=list&callback=" + encodeURIComponent(callback) + "&t=" + Date.now();
-  script.onerror = function() {
-    const wadah = document.getElementById("daftarUcapan");
-    if (wadah) wadah.innerHTML = '<div class="guestbook-empty">Ucapan belum dapat dimuat. Periksa URL Apps Script dan pengaturan publikasinya.</div>';
-    delete window[callback];
-    callbackUcapanAktif = null;
-  };
-  document.body.appendChild(script);
+  } finally {
+    sedangMemuatUcapan = false;
+  }
 }
 
-/* Menyimpan ke Google Sheets; setelah tersimpan, daftar publik dimuat ulang. */
+/* Menyimpan RSVP ke Cloud Firestore. */
 async function kirimUcapan(event) {
   if (event) event.preventDefault();
+
   const namaEl = document.getElementById("namaPengirim");
   const pesanEl = document.getElementById("pesanTamu");
   const statusEl = document.getElementById("statusKehadiran");
@@ -1345,29 +1373,35 @@ async function kirimUcapan(event) {
     info.textContent = "Mohon lengkapi nama, ucapan, dan konfirmasi kehadiran.";
     return;
   }
-  if (RSVP_API_URL.indexOf("https://script.google.com/macros/s/") !== 0) {
-    info.textContent = "Sistem penyimpanan belum dihubungkan. Pasang URL Apps Script pada kode HTML terlebih dahulu.";
+
+  if (nama.length > 70 || pesan.length > 600 ||
+      !["Hadir", "Tidak Hadir", "Masih Ragu"].includes(status)) {
+    info.textContent = "Data tidak sesuai batas yang diperbolehkan.";
     return;
   }
 
   tombol.disabled = true;
   tombol.textContent = "MENGIRIM...";
   info.textContent = "Sedang menyimpan ucapan Anda...";
-  const payload = {nama:nama, pesan:pesan, status:status};
+
   try {
-    await fetch(RSVP_API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify(payload)
+    await db.collection("ucapan").add({
+      nama: nama,
+      pesan: pesan,
+      status: status,
+      waktu: firebase.firestore.FieldValue.serverTimestamp()
     });
-    info.textContent = "Terima kasih! Ucapan dikirim. Memuat daftar ucapan...";
+
+    info.textContent = "Terima kasih! Ucapan berhasil dikirim.";
     namaEl.value = "";
     pesanEl.value = "";
     statusEl.value = "";
-    setTimeout(function(){ muatUcapan(); info.textContent = "Ucapan Anda berhasil dikirim. Terima kasih atas doa dan konfirmasinya!"; }, 1400);
+    halamanUcapan = 1;
+    await muatUcapan();
   } catch (error) {
-    info.textContent = "Pengiriman gagal. Periksa koneksi internet lalu coba kembali.";
+    console.error("Gagal menyimpan ucapan Firebase:", error);
+    info.textContent =
+      "Pengiriman gagal. Periksa aturan akses Firestore dan koneksi internet.";
   } finally {
     tombol.disabled = false;
     tombol.textContent = "KIRIM UCAPAN";
