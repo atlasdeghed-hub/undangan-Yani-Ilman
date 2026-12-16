@@ -23,7 +23,7 @@ button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
 button:disabled{opacity:.6;cursor:wait;transform:none}
 .slide{display:none;min-height:100vh;width:100%;padding:55px 24px 110px;text-align:center;flex-direction:column;justify-content:center;align-items:center;position:absolute;inset:0;overflow-y:auto;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#fffdf4 0%,transparent 48%),radial-gradient(circle at 0% 100%,#e4d2a8 0%,transparent 35%),linear-gradient(145deg,#fff9ec,#eee0c1 55%,#f9f0dc)}
 .slide:before{content:"";position:fixed;inset:12px;border:1px solid #c6a45e;outline:1px solid #c6a45e;outline-offset:5px;border-radius:22px;pointer-events:none;z-index:-1}
-.slide.active{display:flex;animation:slideEnter 1.15s cubic-bezier(.22,.72,.22,1) both;will-change:transform,opacity}
+.slide.active{display:flex;animation:slideEnter 1.7s cubic-bezier(.22,.7,.2,1) both;will-change:transform,opacity}
 @keyframes slideEnter{from{opacity:0;transform:translate3d(var(--enter-x,0),var(--enter-y,24px),0) scale(.985);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
 @keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes softZoom{0%{opacity:0;transform:scale(.88)}70%{transform:scale(1.035)}100%{opacity:1;transform:scale(1)}}
@@ -153,6 +153,30 @@ button:active,.btn:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){
   .slide.active,.slide.active>*,.cover .ornament,.cover .names,.couple-art,.names span,.ornament,.line,.card,.event-card,.ucapan-section,.countdown div,.countdown strong,.guest,.guest-name,.navigation button,.png-cover.active,.ucapan-item{animation:none!important}
 }
+
+/* EFEK ANIMASI TAMBAHAN DARI HTML LAMA */
+@keyframes fromTop{from{opacity:0;transform:translateY(-42px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fromBottom{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rotateIn{from{opacity:0;transform:rotate(-35deg) scale(.5)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes cardMasuk{from{opacity:0;transform:translateY(45px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes softBlink{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes angkaMuncul{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.slide.active .small{animation:fromTop 1.35s ease both}
+.slide.active p{animation:fromBottom 1.45s ease both}
+.slide.active .ornament{animation:rotateIn 1.5s ease both}
+.slide.active .card{animation:cardMasuk 1.5s ease both}
+.slide.active .guest{animation:softZoom 1.35s ease both}
+.slide.active .countdown div{animation:angkaMuncul 1.25s ease both}
+.slide.active .countdown div:nth-child(2){animation-delay:.18s}
+.slide.active .countdown div:nth-child(3){animation-delay:.36s}
+.slide.active .countdown div:nth-child(4){animation-delay:.54s}
+.slide.active .tap-hint{animation:softBlink 4s infinite}
+
+/* BUNGA DAN BINTANG JATUH SEPERTI PADA HTML LAMA */
+.star{position:fixed;top:-18px;left:var(--left);color:#f5d989;font-size:var(--size);pointer-events:none;z-index:10001;opacity:0;text-shadow:0 0 8px #f8dc91,0 0 18px #fff;animation:starFall var(--dur) linear forwards}
+@keyframes starFall{0%{transform:translateY(-10px) translateX(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(110vh) translateX(65px) rotate(260deg);opacity:0}}
+.flower{position:fixed;top:-35px;left:var(--left);font-size:var(--size);pointer-events:none;z-index:10001;opacity:0;filter:drop-shadow(0 2px 3px #795a2833);animation:flowerFall var(--dur) linear forwards}
+@keyframes flowerFall{0%{transform:translateY(-30px) translateX(0) rotate(0);opacity:0}15%{opacity:.95}100%{transform:translateY(110vh) translateX(90px) rotate(420deg);opacity:0}}
 
 /* BUNGA JATUH & BINTANG BERKELIP DI SELURUH UNDANGAN */
 #dekorasiLangit{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;contain:strict}
@@ -367,6 +391,32 @@ button:active,.btn:active{transform:scale(.96)}
   function thirtyOrTwenty(){ return 26; }
 })();
 
+/* Partikel bergerak terus-menerus: bintang berkilau dan bunga jatuh */
+function buatBintangJatuh(){
+  const el = document.createElement("span");
+  el.className = "star";
+  el.textContent = Math.random() > .5 ? "✦" : "✧";
+  el.style.setProperty("--left", (Math.random() * 100) + "vw");
+  el.style.setProperty("--size", (10 + Math.random() * 13) + "px");
+  el.style.setProperty("--dur", (4 + Math.random() * 5) + "s");
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 10000);
+}
+function buatBungaJatuh(){
+  const el = document.createElement("span");
+  el.className = "flower";
+  el.textContent = ["🌸", "🌺", "🌼", "🌷"][Math.floor(Math.random() * 4)];
+  el.style.setProperty("--left", (Math.random() * 100) + "vw");
+  el.style.setProperty("--size", (14 + Math.random() * 14) + "px");
+  el.style.setProperty("--dur", (12 + Math.random() * 4) + "s");
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 17000);
+}
+buatBintangJatuh();
+buatBungaJatuh();
+window.setInterval(buatBintangJatuh, 1100);
+window.setInterval(buatBungaJatuh, 1500);
+
 /* =========================
    NAVIGASI SLIDE & SAMPUL
 ========================= */
@@ -377,10 +427,10 @@ const pageNumber = document.getElementById("pageNumber");
 let sedangDiSampulPng = true;
 let perpindahanTerkunci = false;
 const arahMasuk = [
-  {x:"0", y:"34px"},   // dari bawah
-  {x:"0", y:"-34px"},  // dari atas
-  {x:"34px", y:"0"},   // dari kanan
-  {x:"-34px", y:"0"}   // dari kiri
+  {x:"0", y:"100vh"},   // dari bawah
+  {x:"0", y:"-100vh"},  // dari atas
+  {x:"100vw", y:"0"},   // dari kanan
+  {x:"-100vw", y:"0"}   // dari kiri
 ];
 function aturArahMasuk(slide) {
   const arah = arahMasuk[Math.floor(Math.random() * arahMasuk.length)];
@@ -401,7 +451,7 @@ coverPng.addEventListener("click", function () {
 function showSlide(n) {
   if (perpindahanTerkunci) return;
   perpindahanTerkunci = true;
-  window.setTimeout(() => { perpindahanTerkunci = false; }, 1150);
+  window.setTimeout(() => { perpindahanTerkunci = false; }, 1700);
   slides.forEach(slide => slide.classList.remove("active"));
   currentSlide = (n + slides.length) % slides.length;
   const halamanAktif = slides[currentSlide];
