@@ -362,7 +362,7 @@ button:active,.btn:active{transform:scale(.96)}
 (function pasangDekorasi(){
   const langit = document.getElementById("dekorasiLangit");
   if (!langit) return;
-  const simbolBunga = ["✿", "❀", "✾", "❁"];
+  const simbolBunga = [];
   for (let i = 0; i < 18; i++) {
     const bunga = document.createElement("span");
     bunga.className = "deko-bunga";
@@ -380,7 +380,7 @@ button:active,.btn:active{transform:scale(.96)}
 function buatBintangJatuh(){
   const el = document.createElement("span");
   el.className = "star";
-  el.textContent = Math.random() > .5 ? "✦" : "✧";
+  el.textContent = Math.random() > .5 ? "✦";
   el.style.setProperty("--left", (Math.random() * 100) + "vw");
   el.style.setProperty("--size", (10 + Math.random() * 13) + "px");
   el.style.setProperty("--dur", (4 + Math.random() * 5) + "s");
